@@ -63,7 +63,7 @@ Get your API key from the Ahok Memory dashboard.
 ```bash
 curl -X POST https://memtool.ahok.io/memory/add \
   -H "Content-Type: application/json" \
-  -H "x-api-key: YOUR_API_KEY" \
+  -H "x-api-key: <YOUR_AHOK_API_KEY>" \
   -d '{"content": "User prefers dark mode", "user_id": "user123"}'
 ```
 
@@ -72,7 +72,7 @@ curl -X POST https://memtool.ahok.io/memory/add \
 ```bash
 curl -X POST https://memtool.ahok.io/query \
   -H "Content-Type: application/json" \
-  -H "x-api-key: YOUR_API_KEY" \
+  -H "x-api-key: <YOUR_AHOK_API_KEY>" \
   -d '{"query": "What are the user preferences?", "k": 5}'
 ```
 
