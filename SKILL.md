@@ -111,7 +111,7 @@ A workspace is either **generic** (default agent memory) or **Company Brain**: a
 
 **Recall** (`POST /memory/query` or `openmemory_query`): only that workspace is searched, deprecated memories are hidden, superseded ones come back as `superseded: [{id, superseded_by}]` pointers, and verified memories rank first. When `low_confidence` is true (more than half the results unreviewed), tell the user the answer rests on unreviewed sources and suggest a review. Workspace keys see `internal` memories only; the owner's personal key sees `leadership` and `confidential` too.
 
-**Review**: list with `GET /brain/review` (or `openmemory_review {action: "list"}`), then `POST /brain/review/{id} {"action": "verify" | "deprecate" | "supersede", "superseded_by"?}`. Do not delete Company Brain memories: `DELETE /memory/{id}` returns `409 deprecate_instead`. Deprecate or supersede them instead.
+**Review**: list with `GET /brain/review` (or `openmemory_review {action: "list"}`), then `POST /brain/review/{id} {"action": "verify" | "deprecate" | "supersede", "superseded_by"?}`. Do not delete Company Brain memories: `DELETE /memory/{id}` returns `409 deprecate_instead`. Deprecate or supersede them instead. The `superseded_by` memory must be active (unreviewed or verified) and in the same workspace. Editing a verified memory's content puts it back to `unreviewed`. `reviewed_by` defaults to the caller; a value you pass is stored as sent and is not verified. Do not switch a Company Brain back to generic unless the user asks: generic mode allows deletion again.
 
 ## API Endpoints
 

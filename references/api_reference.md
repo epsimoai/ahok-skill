@@ -111,7 +111,7 @@ Response adds `workspace_id, category, routed, trust, sensitivity, source, autho
 Unreviewed memories, newest first (limit 50, max 200): `{workspace_id, items, skipped_above_sensitivity}`.
 
 ### POST /brain/review/{id}
-`{"action": "verify" | "deprecate" | "supersede", "superseded_by"?, "reviewed_by"?}` returns `{id, trust, superseded_by, reviewed_at, reviewed_by, ...}`. Errors: `400 invalid_action`, `404 nf`, `400 not_company_brain`, `400 invalid_superseded_by`, `400 workspace_required`, `403 forbidden`.
+`{"action": "verify" | "deprecate" | "supersede", "superseded_by"?, "reviewed_by"?}` returns `{id, trust, superseded_by, reviewed_at, reviewed_by, ...}`. Errors: `400 invalid_action`, `404 nf`, `400 not_company_brain`, `400 invalid_superseded_by` (missing, other workspace, or not active), `400 workspace_required`, `403 forbidden`. A supplied `reviewed_by` is stored as sent and is not verified (default: the caller). `PATCH /memory/{id}` with new content resets a verified memory to `unreviewed`; `POST /memory/bulk-move` only moves Company Brain memories to another Company Brain workspace.
 
 ### DELETE /memory/{id} on a Company Brain memory
 `409 {"err": "deprecate_instead"}`. Use review `deprecate`.

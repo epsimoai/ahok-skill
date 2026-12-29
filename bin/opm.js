@@ -260,7 +260,9 @@ const health = async () => {
 };
 
 // parse args
-const cmd = argv[0];
+// --company may appear anywhere; drop it before reading the command, options and positionals
+const args = argv.filter((a) => a !== '--company');
+const cmd = args[0];
 
 if (!cmd || cmd === '--help' || cmd === '-h') {
   console.log(helptext);
@@ -268,19 +270,19 @@ if (!cmd || cmd === '--help' || cmd === '-h') {
 }
 
 const opts = {};
-for (let i = 1; i < argv.length; i++) {
-  if (argv[i] === '--user') opts.usr = argv[++i];
-  else if (argv[i] === '--tags') opts.tags = argv[++i];
-  else if (argv[i] === '--limit') opts.lim = parseInt(argv[++i]);
-  else if (argv[i] === '--category') opts.category = argv[++i];
-  else if (argv[i] === '--source') opts.source = argv[++i];
-  else if (argv[i] === '--author') opts.author = argv[++i];
-  else if (argv[i] === '--sensitivity') opts.sensitivity = argv[++i];
-  else if (argv[i] === '--by') opts.by = argv[++i];
+for (let i = 1; i < args.length; i++) {
+  if (args[i] === '--user') opts.usr = args[++i];
+  else if (args[i] === '--tags') opts.tags = args[++i];
+  else if (args[i] === '--limit') opts.lim = parseInt(args[++i]);
+  else if (args[i] === '--category') opts.category = args[++i];
+  else if (args[i] === '--source') opts.source = args[++i];
+  else if (args[i] === '--author') opts.author = args[++i];
+  else if (args[i] === '--sensitivity') opts.sensitivity = args[++i];
+  else if (args[i] === '--by') opts.by = args[++i];
 }
 // positional words before the first option
-const firstopt = argv.findIndex((a, i) => i > 0 && a.startsWith('--'));
-const pos = argv.slice(1, firstopt === -1 ? undefined : firstopt);
+const firstopt = args.findIndex((a, i) => i > 0 && a.startsWith('--'));
+const pos = args.slice(1, firstopt === -1 ? undefined : firstopt);
 if (company && !company_key) {
   console.error(company_setup);
   process.exit(1);
@@ -295,16 +297,16 @@ if (cmd === 'review' && !company) {
   try {
     switch (cmd) {
       case 'add':
-        if (!argv[1]) throw new Error('content required: opm add "text"');
+        if (!args[1]) throw new Error('content required: opm add "text"');
         await addmem(
-          pos.join(' ') || argv[1],
+          pos.join(' ') || args[1],
           opts,
         );
         break;
       case 'query':
-        if (!argv[1]) throw new Error('query text required: opm query "text"');
+        if (!args[1]) throw new Error('query text required: opm query "text"');
         await querymem(
-          pos.join(' ') || argv[1],
+          pos.join(' ') || args[1],
           opts,
         );
         break;
@@ -312,8 +314,8 @@ if (cmd === 'review' && !company) {
         await listmem(opts);
         break;
       case 'delete':
-        if (!argv[1]) throw new Error('id required: opm delete <id>');
-        await delmem(argv[1]);
+        if (!args[1]) throw new Error('id required: opm delete <id>');
+        await delmem(args[1]);
         break;
       case 'stats':
         await getstats();
@@ -322,8 +324,8 @@ if (cmd === 'review' && !company) {
         await listusers();
         break;
       case 'user':
-        if (!argv[1]) throw new Error('user id required: opm user <id>');
-        await getuser(argv[1]);
+        if (!args[1]) throw new Error('user id required: opm user <id>');
+        await getuser(args[1]);
         break;
       case 'review':
         await review(pos, opts);
