@@ -1,5 +1,6 @@
 // run: node --test tests/test_opm_args.ts (node 23.6+), or npx tsx --test tests/test_opm_args.ts
-// checks that opm options may come before, between or after positionals
+// checks that opm options may come before, between or after positionals,
+// that unknown options are rejected and that `--` ends option parsing
 import test from 'node:test';
 import assert from 'node:assert';
 import http from 'node:http';
@@ -11,12 +12,12 @@ const opm = fileURLToPath(new URL('../bin/opm.js', import.meta.url));
 
 // fake server that records each request and answers with a minimal body
 const serve = async () => {
-  const seen: { method?: string; url?: string; body: any }[] = [];
+  const seen: { method?: string; url?: string; auth?: string; body: any }[] = [];
   const srv = http.createServer((req, res) => {
     let body = '';
     req.on('data', (c) => (body += c));
     req.on('end', () => {
-      seen.push({ method: req.method, url: req.url, body: body ? JSON.parse(body) : null });
+      seen.push({ method: req.method, url: req.url, auth: req.headers.authorization, body: body ? JSON.parse(body) : null });
       res.setHeader('content-type', 'application/json');
       res.end(JSON.stringify({ id: 'm1', trust: 'superseded', items: [], memories: [] }));
     });
@@ -90,6 +91,41 @@ test('add with only options fails instead of storing an option name', async () =
     assert.notStrictEqual(r.code, 0);
     assert.match(r.stderr, /content required/);
     assert.strictEqual(seen.length, 0);
+  } finally {
+    srv.close();
+  }
+});
+
+test('unknown option is rejected without a request', async () => {
+  const { seen, srv, url } = await serve();
+  try {
+    const r = await run(url, ['add', 'text', '--tag', 'x']);
+    assert.strictEqual(r.code, 1);
+    assert.match(r.stderr, /unknown option: --tag/);
+    assert.strictEqual(seen.length, 0);
+  } finally {
+    srv.close();
+  }
+});
+
+test('everything after -- is literal text', async () => {
+  const { seen, srv, url } = await serve();
+  try {
+    const r = await run(url, ['add', '--tags', 'notes', '--', '--company', '--tag', 'x', '--']);
+    assert.strictEqual(r.code, 0, r.stderr);
+    assert.deepStrictEqual(seen[0].body, { content: '--company --tag x --', tags: ['notes'] });
+  } finally {
+    srv.close();
+  }
+});
+
+test('--company after -- does not switch to the company key', async () => {
+  const { seen, srv, url } = await serve();
+  try {
+    const r = await run(url, ['query', '--', 'about', '--company']);
+    assert.strictEqual(r.code, 0, r.stderr);
+    assert.deepStrictEqual(seen[0].body, { query: 'about --company', k: 10 });
+    assert.strictEqual(seen[0].auth, 'Bearer k');
   } finally {
     srv.close();
   }

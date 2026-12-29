@@ -22,7 +22,11 @@ loadenv();
 const port = process.env.OM_PORT || '8080';
 const url = process.env.OPENMEMORY_URL || `http://localhost:${port}`;
 const argv = process.argv.slice(2);
-const company = argv.includes('--company');
+// options are only read before a `--` terminator; everything after it is literal text
+const dd = argv.indexOf('--');
+const head = dd < 0 ? argv : argv.slice(0, dd);
+const tail = dd < 0 ? [] : argv.slice(dd + 1);
+const company = head.includes('--company');
 const company_key =
   process.env.OPENMEMORY_API_KEY_COMPANY || process.env.OM_API_KEY_COMPANY || '';
 const key = company
@@ -65,6 +69,7 @@ options:
   --sensitivity <s>     company add: internal | leadership | confidential
   --by <id>             review supersede: replacing memory id
   -h, --help            show help
+  --                    end of options: everything after it is literal text
 
 env vars:
   OPENMEMORY_URL        api url (default: http://localhost:8080)
@@ -82,6 +87,7 @@ examples:
   opm query "pricing decisions" --company
   opm review --company
   opm review verify <id> --company
+  opm add --tags notes -- "--company is a flag name"
 `;
 
 const hdrs = {
@@ -260,8 +266,8 @@ const health = async () => {
 };
 
 // parse args
-// --company may appear anywhere; drop it before reading the command, options and positionals
-const args = argv.filter((a) => a !== '--company');
+// --company may appear anywhere before `--`; drop it before reading the command, options and positionals
+const args = head.filter((a) => a !== '--company');
 const cmd = args[0];
 
 if (!cmd || cmd === '--help' || cmd === '-h') {
@@ -288,8 +294,14 @@ for (let i = 1; i < args.length; i++) {
   if (name) {
     const v = args[++i];
     opts[name] = name === 'lim' ? parseInt(v) : v;
-  } else if (!args[i].startsWith('--')) pos.push(args[i]);
+  } else if (args[i].startsWith('--')) {
+    console.error(
+      `[error] unknown option: ${args[i]} (see opm --help; put text that starts with -- after a -- terminator)`,
+    );
+    process.exit(1);
+  } else pos.push(args[i]);
 }
+pos.push(...tail);
 if (company && !company_key) {
   console.error(company_setup);
   process.exit(1);
