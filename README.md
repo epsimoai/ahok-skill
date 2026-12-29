@@ -63,10 +63,10 @@ on [ahok memory](https://memtool.ahok.io), each workspace is either **generic me
 
 - 🗂️ captures are auto-routed into categories: people, companies, meetings, sops, decisions, customer language, recurring questions, sales objections
 - 🏷️ every memory records author, source, captured date, trust (unreviewed / verified / deprecated / superseded) and sensitivity (internal / leadership / confidential)
-- 🎯 recall skips deprecated and superseded memories, ranks verified ones first and flags low-confidence answers
+- 🎯 recall leaves out deprecated memories, returns superseded ones only as pointers to their replacement, ranks verified ones first and flags low-confidence answers
 - ✅ a review queue (dashboard, `/brain/review`, mcp `openmemory_review`) lets your team verify, deprecate or supersede memories. deprecation replaces deletion.
 
-load it with `--company`, which uses a separate company workspace key:
+load it with `--company`, which uses a separate company workspace key (`opm` ships with the `ahok-skill` package: `npm i -g ahok-skill`, or run it once with `npx -p ahok-skill opm <command>`):
 
 ```bash
 export OPENMEMORY_URL=https://memtool.ahok.io

@@ -9,7 +9,7 @@ Universal long-term memory for AI agents. Store and retrieve memories across con
 
 Each workspace runs in one of two modes:
 - **Generic memory** (default): personal or agent memory that persists across sessions.
-- **Company Brain**: one shared knowledge base for your team. Captures are sorted into categories (people, companies, meetings, SOPs, decisions, customer language, recurring questions, sales objections) and carry author, source, captured date, trust and sensitivity. Recall hides deprecated and superseded memories, ranks verified ones first and warns when an answer rests on unreviewed sources. A review queue lets your team verify, deprecate or supersede memories instead of deleting them. Load it with `--company`.
+- **Company Brain**: one shared knowledge base for your team. Captures are sorted into categories (people, companies, meetings, SOPs, decisions, customer language, recurring questions, sales objections) and carry author, source, captured date, trust and sensitivity. Recall leaves out deprecated memories, returns superseded ones only as pointers to their replacement, ranks verified ones first and warns when an answer rests on unreviewed sources. A review queue lets your team verify, deprecate or supersede memories instead of deleting them. Load it with `--company`.
 
 ## Quick Start
 

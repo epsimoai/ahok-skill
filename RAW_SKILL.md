@@ -11,7 +11,7 @@ Universal long-term memory for AI agents. Store and retrieve memories across con
 
 Each workspace runs in one of two modes:
 - **Generic memory** (default): personal or agent memory that persists across sessions.
-- **Company Brain**: one shared knowledge base for your team. Captures are sorted into categories (people, companies, meetings, SOPs, decisions, customer language, recurring questions, sales objections) and carry author, source, captured date, trust and sensitivity. Recall hides deprecated and superseded memories, ranks verified ones first and warns when an answer rests on unreviewed sources. A review queue lets your team verify, deprecate or supersede memories instead of deleting them.
+- **Company Brain**: one shared knowledge base for your team. Captures are sorted into categories (people, companies, meetings, SOPs, decisions, customer language, recurring questions, sales objections) and carry author, source, captured date, trust and sensitivity. Recall leaves out deprecated memories, returns superseded ones only as pointers to their replacement, ranks verified ones first and warns when an answer rests on unreviewed sources. A review queue lets your team verify, deprecate or supersede memories instead of deleting them.
 
 ## Claude Desktop Integration (MCP)
 
@@ -45,6 +45,23 @@ Or connect to the hosted MCP endpoint:
   }
 }
 ```
+
+For `--company`, add a second server that uses the Company Brain key:
+```json
+{
+  "mcpServers": {
+    "ahok-memory": {
+      "url": "https://memtool.ahok.io/mcp",
+      "headers": { "x-api-key": "your-api-key-here" }
+    },
+    "ahok-company-brain": {
+      "url": "https://memtool.ahok.io/mcp",
+      "headers": { "x-api-key": "${OM_API_KEY_COMPANY}" }
+    }
+  }
+}
+```
+Use `ahok-memory` by default and `ahok-company-brain` only when `--company` is active.
 
 ### Available MCP Tools
 

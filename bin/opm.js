@@ -269,20 +269,27 @@ if (!cmd || cmd === '--help' || cmd === '-h') {
   process.exit(0);
 }
 
+// options take a value; everything else that is not an option is a positional word,
+// so options may come before, between or after positionals
+const valopts = {
+  '--user': 'usr',
+  '--tags': 'tags',
+  '--limit': 'lim',
+  '--category': 'category',
+  '--source': 'source',
+  '--author': 'author',
+  '--sensitivity': 'sensitivity',
+  '--by': 'by',
+};
 const opts = {};
+const pos = [];
 for (let i = 1; i < args.length; i++) {
-  if (args[i] === '--user') opts.usr = args[++i];
-  else if (args[i] === '--tags') opts.tags = args[++i];
-  else if (args[i] === '--limit') opts.lim = parseInt(args[++i]);
-  else if (args[i] === '--category') opts.category = args[++i];
-  else if (args[i] === '--source') opts.source = args[++i];
-  else if (args[i] === '--author') opts.author = args[++i];
-  else if (args[i] === '--sensitivity') opts.sensitivity = args[++i];
-  else if (args[i] === '--by') opts.by = args[++i];
+  const name = valopts[args[i]];
+  if (name) {
+    const v = args[++i];
+    opts[name] = name === 'lim' ? parseInt(v) : v;
+  } else if (!args[i].startsWith('--')) pos.push(args[i]);
 }
-// positional words before the first option
-const firstopt = args.findIndex((a, i) => i > 0 && a.startsWith('--'));
-const pos = args.slice(1, firstopt === -1 ? undefined : firstopt);
 if (company && !company_key) {
   console.error(company_setup);
   process.exit(1);
@@ -297,25 +304,19 @@ if (cmd === 'review' && !company) {
   try {
     switch (cmd) {
       case 'add':
-        if (!args[1]) throw new Error('content required: opm add "text"');
-        await addmem(
-          pos.join(' ') || args[1],
-          opts,
-        );
+        if (!pos.length) throw new Error('content required: opm add "text"');
+        await addmem(pos.join(' '), opts);
         break;
       case 'query':
-        if (!args[1]) throw new Error('query text required: opm query "text"');
-        await querymem(
-          pos.join(' ') || args[1],
-          opts,
-        );
+        if (!pos.length) throw new Error('query text required: opm query "text"');
+        await querymem(pos.join(' '), opts);
         break;
       case 'list':
         await listmem(opts);
         break;
       case 'delete':
-        if (!args[1]) throw new Error('id required: opm delete <id>');
-        await delmem(args[1]);
+        if (!pos[0]) throw new Error('id required: opm delete <id>');
+        await delmem(pos[0]);
         break;
       case 'stats':
         await getstats();
@@ -324,8 +325,8 @@ if (cmd === 'review' && !company) {
         await listusers();
         break;
       case 'user':
-        if (!args[1]) throw new Error('user id required: opm user <id>');
-        await getuser(args[1]);
+        if (!pos[0]) throw new Error('user id required: opm user <id>');
+        await getuser(pos[0]);
         break;
       case 'review':
         await review(pos, opts);
