@@ -21,7 +21,19 @@ loadenv();
 
 const port = process.env.OM_PORT || '8080';
 const url = process.env.OPENMEMORY_URL || `http://localhost:${port}`;
-const key = process.env.OPENMEMORY_API_KEY || process.env.OM_API_KEY || '';
+const argv = process.argv.slice(2);
+const company = argv.includes('--company');
+const company_key =
+  process.env.OPENMEMORY_API_KEY_COMPANY || process.env.OM_API_KEY_COMPANY || '';
+const key = company
+  ? company_key
+  : process.env.OPENMEMORY_API_KEY || process.env.OM_API_KEY || '';
+const company_setup = `[error] --company needs a Company Brain workspace key, and OM_API_KEY_COMPANY is not set.
+To set it up:
+  1. In the dashboard, open Workspaces and create a workspace with memory mode "Company Brain"
+     (or call POST /keys {"label":"Company","memory_mode":"company_brain"} with your personal key).
+  2. Copy the workspace secret key (opm_sk_...).
+  3. export OM_API_KEY_COMPANY=opm_sk_...   (OPENMEMORY_API_KEY_COMPANY also works)`;
 
 const helptext = `
 openmemory cli (opm)
@@ -38,24 +50,38 @@ commands:
   user <id>             get user summary
   health                ping server
   mcp                   start mcp server (stdio)
-
+  review [list]         list unreviewed Company Brain memories (--company)
+  review <action> <id>  verify | deprecate | supersede (--by <id>) (--company)
 options:
   --user <id>           user id (WARNING: Only use with Admin Tokens! Regular API keys securely auto-derive UUIDs. Supplying this manually will orphan the memory from your UI Dashboard!)
   --tags <t1,t2>        comma tags
   --limit <n>           result limit (default: 10)
+  --company             use the Company Brain workspace key (OM_API_KEY_COMPANY)
+  --category <c>        company add: people, companies, meetings, sops, decisions,
+                        customer-language, recurring-questions, sales-objections
+                        (omit to auto-route)
+  --source <s>          company add: where the fact came from
+  --author <a>          company add: who captured it
+  --sensitivity <s>     company add: internal | leadership | confidential
+  --by <id>             review supersede: replacing memory id
   -h, --help            show help
 
 env vars:
   OPENMEMORY_URL        api url (default: http://localhost:8080)
   OPENMEMORY_API_KEY    auth key
   OM_API_KEY            alt auth key
-
+  OM_API_KEY_COMPANY    Company Brain workspace key, used with --company
+                        (alt: OPENMEMORY_API_KEY_COMPANY)
 examples:
   opm add "user likes dark mode" --tags prefs
   opm query "preferences"
   opm list --limit 5
   opm user u123
   opm stats
+  opm add "we decided to drop the free plan" --company --category decisions
+  opm query "pricing decisions" --company
+  opm review --company
+  opm review verify <id> --company
 `;
 
 const hdrs = {
@@ -85,6 +111,11 @@ const addmem = async (txt, opts) => {
   const body = { content: txt };
   if (opts.usr) body.user_id = opts.usr;
   if (opts.tags) body.tags = opts.tags.split(',');
+  if (company) {
+    for (const f of ['category', 'source', 'author', 'sensitivity']) {
+      if (opts[f]) body[f] = opts[f];
+    }
+  }
   const r = await req('/memory/add', {
     method: 'POST',
     body: JSON.stringify(body),
@@ -93,6 +124,10 @@ const addmem = async (txt, opts) => {
   console.log(`id: ${r.id}`);
   console.log(`sector: ${r.primary_sector}`);
   console.log(`salience: ${r.salience?.toFixed(3) || 'n/a'}`);
+  if (r.category) {
+    console.log(`category: ${r.category} (${r.routed})`);
+    console.log(`trust: ${r.trust} | sensitivity: ${r.sensitivity}`);
+  }
 };
 
 const querymem = async (txt, opts) => {
@@ -102,20 +137,58 @@ const querymem = async (txt, opts) => {
     method: 'POST',
     body: JSON.stringify(body),
   });
-  console.log(`[results] ${r.memories.length} found\n`);
-  r.memories.forEach((m, i) => {
-    console.log(`${i + 1}. [${m.primary_sector}] ${m.content}`);
+  const items = r.memories || r.matches || [];
+  if (r.low_confidence) {
+    console.log(
+      `[low confidence] ${r.unreviewed_count} of ${items.length} sources are unreviewed`,
+    );
+  }
+  console.log(`[results] ${items.length} found\n`);
+  items.forEach((m, i) => {
+    const tag = m.category ? `${m.category}, ${m.trust}` : m.primary_sector;
+    console.log(`${i + 1}. [${tag}] ${m.content}`);
     console.log(`   id: ${m.id}`);
     console.log(
-      `   score: ${m.score?.toFixed(3) || 'n/a'} | sal: ${m.salience.toFixed(
-        3,
-      )}`,
+      `   score: ${m.score?.toFixed(3) || 'n/a'} | sal: ${m.salience?.toFixed(3) ?? 'n/a'}`,
     );
     if (m.tags) console.log(`   tags: ${m.tags}`);
     console.log();
   });
+  (r.superseded || []).forEach((p) => {
+    console.log(`- ${p.id} (superseded, see ${p.superseded_by})`);
+  });
 };
-
+const review = async (args, opts) => {
+  const action = args[0] || 'list';
+  if (action === 'list') {
+    const r = await req(`/brain/review?limit=${opts.lim || 50}`);
+    console.log(`[review] ${r.items.length} waiting\n`);
+    r.items.forEach((m, i) => {
+      console.log(`${i + 1}. [${m.category}] ${m.content}`);
+      console.log(`   id: ${m.id} | source: ${m.source} | author: ${m.author}`);
+      console.log();
+    });
+    if (r.skipped_above_sensitivity) {
+      console.log(`${r.skipped_above_sensitivity} more above your sensitivity level`);
+    }
+    return;
+  }
+  if (!['verify', 'deprecate', 'supersede'].includes(action)) {
+    throw new Error('review action must be list, verify, deprecate or supersede');
+  }
+  const id = args[1];
+  if (!id) throw new Error(`id required: opm review ${action} <id> --company`);
+  const body = { action };
+  if (action === 'supersede') {
+    if (!opts.by) throw new Error('supersede needs --by <replacing memory id>');
+    body.superseded_by = opts.by;
+  }
+  const r = await req(`/brain/review/${id}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+  console.log(`[ok] memory ${r.id} is now ${r.trust}`);
+};
 const listmem = async (opts) => {
   const lim = opts.lim || 10;
   const off = 0;
@@ -187,7 +260,6 @@ const health = async () => {
 };
 
 // parse args
-const argv = process.argv.slice(2);
 const cmd = argv[0];
 
 if (!cmd || cmd === '--help' || cmd === '-h') {
@@ -200,6 +272,22 @@ for (let i = 1; i < argv.length; i++) {
   if (argv[i] === '--user') opts.usr = argv[++i];
   else if (argv[i] === '--tags') opts.tags = argv[++i];
   else if (argv[i] === '--limit') opts.lim = parseInt(argv[++i]);
+  else if (argv[i] === '--category') opts.category = argv[++i];
+  else if (argv[i] === '--source') opts.source = argv[++i];
+  else if (argv[i] === '--author') opts.author = argv[++i];
+  else if (argv[i] === '--sensitivity') opts.sensitivity = argv[++i];
+  else if (argv[i] === '--by') opts.by = argv[++i];
+}
+// positional words before the first option
+const firstopt = argv.findIndex((a, i) => i > 0 && a.startsWith('--'));
+const pos = argv.slice(1, firstopt === -1 ? undefined : firstopt);
+if (company && !company_key) {
+  console.error(company_setup);
+  process.exit(1);
+}
+if (cmd === 'review' && !company) {
+  console.error('[error] review works on a Company Brain workspace: add --company');
+  process.exit(1);
 }
 
 // run command
@@ -209,14 +297,14 @@ for (let i = 1; i < argv.length; i++) {
       case 'add':
         if (!argv[1]) throw new Error('content required: opm add "text"');
         await addmem(
-          argv.slice(1, argv.indexOf('--')).join(' ') || argv[1],
+          pos.join(' ') || argv[1],
           opts,
         );
         break;
       case 'query':
         if (!argv[1]) throw new Error('query text required: opm query "text"');
         await querymem(
-          argv.slice(1, argv.indexOf('--')).join(' ') || argv[1],
+          pos.join(' ') || argv[1],
           opts,
         );
         break;
@@ -236,6 +324,9 @@ for (let i = 1; i < argv.length; i++) {
       case 'user':
         if (!argv[1]) throw new Error('user id required: opm user <id>');
         await getuser(argv[1]);
+        break;
+      case 'review':
+        await review(pos, opts);
         break;
       case 'health':
         await health();

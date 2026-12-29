@@ -87,11 +87,40 @@ List all memories with pagination.
 ### DELETE /memory/{id}
 Delete a specific memory.
 
+## Company Brain
+Applies when the workspace's `memory_mode` is `company_brain`. Generic workspaces ignore the extra fields and keep the responses above.
+
+### POST /keys, PATCH /keys/{id}
+`{"label": "Company", "memory_mode": "generic" | "company_brain"}`. Invalid mode: `400 {"error": "Invalid memory_mode"}`. `GET /keys` and `GET /keys/stats` include `memory_mode`.
+
+### POST /memory/add (Company Brain fields)
+| Field | Values | Default |
+|---|---|---|
+| `category` | people, companies, meetings, sops, decisions, customer-language, recurring-questions, sales-objections, uncategorized | auto-routed |
+| `source` | text | "manual entry" |
+| `author` | text | `key:<workspace label>` |
+| `captured_at` | epoch ms or ISO date | now |
+| `sensitivity` | internal, leadership, confidential | internal |
+
+Response adds `workspace_id, category, routed, trust, sensitivity, source, author, captured_at`. Errors: `400 {"err": "invalid_category" | "invalid_sensitivity" | "invalid_captured_at"}`.
+
+### POST /memory/query and POST /query (Company Brain)
+`/memory/query` returns `{query, mode: "company_brain", workspace_id, matches, superseded, low_confidence, unreviewed_count}`; each match adds `category, trust, superseded_by, sensitivity, source, author, captured_at, reviewed_at, reviewed_by`. `/query` adds the same fields to its usual response and prefixes `result` with `Low confidence: N of M sources are unreviewed.` when set.
+
+### GET /brain/review?workspace_id=&limit=
+Unreviewed memories, newest first (limit 50, max 200): `{workspace_id, items, skipped_above_sensitivity}`.
+
+### POST /brain/review/{id}
+`{"action": "verify" | "deprecate" | "supersede", "superseded_by"?, "reviewed_by"?}` returns `{id, trust, superseded_by, reviewed_at, reviewed_by, ...}`. Errors: `400 invalid_action`, `404 nf`, `400 not_company_brain`, `400 invalid_superseded_by`, `400 workspace_required`, `403 forbidden`.
+
+### DELETE /memory/{id} on a Company Brain memory
+`409 {"err": "deprecate_instead"}`. Use review `deprecate`.
+
 ## Security Best Practices
 
 1. **API Key Management**
    - Never commit API keys to version control
-   - Use environment variables (`OM_API_KEY` or `AHOK_API_KEY`)
+   - Use environment variables (`OM_API_KEY` or `AHOK_API_KEY`; `OM_API_KEY_COMPANY` for the Company Brain key used with `--company`)
    - Rotate keys regularly
    - Use different keys for dev/staging/production
 

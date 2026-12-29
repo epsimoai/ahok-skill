@@ -1,6 +1,6 @@
 ---
 name: ahok-memory
-description: "Universal long-term memory system for AI agents. Use when: remembering user preferences, storing persistent context, recalling past conversations, personalizing responses, or creating new agent memories that persist across sessions."
+description: "Universal long-term memory system for AI agents. Use when: remembering user preferences, storing persistent context, recalling past conversations, personalizing responses, or creating new agent memories that persist across sessions. With the --company flag (e.g. \"/ahok-memory --company <request>\") or phrases like \"use company memory\" or \"company brain\", it uses the shared, reviewed Company Brain workspace (key OM_API_KEY_COMPANY) instead of personal memory."
 ---
 
 # Ahok Memory Cloud
@@ -15,6 +15,19 @@ Universal long-term memory for AI agents. Store and retrieve memories across con
 
 See [references/api_reference.md](references/api_reference.md) for full API documentation.
 See [references/examples.md](references/examples.md) for code integration examples.
+
+## Flags
+- **No flag (default)**: generic personal/agent memory with `OM_API_KEY`. Behaves exactly as before.
+- **`--company`** (or the user says "use company memory" / "company brain"): use the Company Brain workspace. Authenticate with the separate setting **`OM_API_KEY_COMPANY`** (a Company Brain workspace secret key), never with `OM_API_KEY`. See [Company Brain mode](#company-brain-mode).
+
+Example: `/ahok-memory --company what did we decide about pricing?`
+
+If `--company` is requested and `OM_API_KEY_COMPANY` is not set, stop and tell the user:
+1. Create a Company Brain workspace: dashboard **Workspaces** > choose memory mode **Company Brain**, or `POST /keys {"label": "Company", "memory_mode": "company_brain"}` with the personal key.
+2. Copy its secret key (`opm_sk_...`).
+3. Set `OM_API_KEY_COMPANY=opm_sk_...` in the environment, or add a second MCP server entry with that key (see below).
+
+The bundled CLI supports the same flag: `opm add "..." --company`, `opm query "..." --company`, `opm review --company`.
 
 ## Best Practices
 
@@ -57,6 +70,23 @@ Or connect via hosted MCP:
 }
 ```
 
+For `--company`, add a second server that uses the Company Brain key:
+```json
+{
+  "mcpServers": {
+    "ahok-memory": {
+      "url": "https://memtool.ahok.io/mcp",
+      "headers": { "x-api-key": "your-api-key-here" }
+    },
+    "ahok-company-brain": {
+      "url": "https://memtool.ahok.io/mcp",
+      "headers": { "x-api-key": "${OM_API_KEY_COMPANY}" }
+    }
+  }
+}
+```
+Use `ahok-memory` by default and `ahok-company-brain` only when `--company` is active.
+
 ## Available MCP Tools
 
 Once connected, Claude will have access to:
@@ -66,6 +96,22 @@ Once connected, Claude will have access to:
 - **openmemory_list** - List recent memories
 - **openmemory_get** - Fetch a specific memory
 - **openmemory_reinforce** - Boost memory importance
+- **openmemory_workspace_mode** - Show or switch the workspace mode (`generic` | `company_brain`). Only offered to workspace keys.
+- **openmemory_review** - Company Brain review: `action: list | verify | deprecate | supersede`, with `id`, `superseded_by`, `limit`. Only offered when the workspace (or one you own) is a Company Brain.
+
+## Company Brain mode
+A workspace is either **generic** (default agent memory) or **Company Brain**: a shared, reviewed knowledge base for a team. Use it for company facts that several people or agents rely on: people, companies, meetings, SOPs, decisions, customer language, recurring questions and sales objections. Keep personal preferences in generic memory.
+
+**Create or switch**: create with `POST /keys {"label", "memory_mode": "company_brain"}`, switch with `PATCH /keys/{id} {"memory_mode"}` (both directions), or call `openmemory_workspace_mode {mode}` with the workspace key.
+
+**Capture** (`POST /memory/add` or `openmemory_store` with the company key). Optional fields:
+- `category`: `people`, `companies`, `meetings`, `sops`, `decisions`, `customer-language`, `recurring-questions`, `sales-objections`, `uncategorized`. Omit it to let the server auto-route (no clear match goes to `uncategorized`; ask the user if it matters).
+- `source` (default "manual entry"), `author` (default the key label), `captured_at` (ms or ISO date, default now), `sensitivity`: `internal` (default), `leadership`, `confidential`.
+- Every capture starts `trust: "unreviewed"`. The response adds `category`, `routed` (`auto` | `explicit`), `trust`, `sensitivity`, `source`, `author`, `captured_at`.
+
+**Recall** (`POST /memory/query` or `openmemory_query`): only that workspace is searched, deprecated memories are hidden, superseded ones come back as `superseded: [{id, superseded_by}]` pointers, and verified memories rank first. When `low_confidence` is true (more than half the results unreviewed), tell the user the answer rests on unreviewed sources and suggest a review. Workspace keys see `internal` memories only; the owner's personal key sees `leadership` and `confidential` too.
+
+**Review**: list with `GET /brain/review` (or `openmemory_review {action: "list"}`), then `POST /brain/review/{id} {"action": "verify" | "deprecate" | "supersede", "superseded_by"?}`. Do not delete Company Brain memories: `DELETE /memory/{id}` returns `409 deprecate_instead`. Deprecate or supersede them instead.
 
 ## API Endpoints
 
