@@ -22,7 +22,7 @@ Add this to your Claude Desktop config (`~/Library/Application Support/Claude/cl
   "mcpServers": {
     "ahok-memory": {
       "command": "npx",
-      "args": ["-y", "ahok-skill", "mcp"],
+      "args": ["-y", "-p", "ahok-skill", "ahok", "mcp"],
       "env": {
         "OM_API_KEY": "your-api-key-here"
       }
@@ -83,7 +83,7 @@ Use the `--company` flag (e.g. `/ahok-memory --company what did we decide about 
 3. Capture and recall as usual. The server routes each memory to a category and records who added it, where it came from and when.
 4. Review in the dashboard **Review queue**, with `GET /brain/review` / `POST /brain/review/{id}`, or with `openmemory_review`. Company Brain memories are deprecated or superseded, not deleted.
 
-The bundled CLI supports the same flag: `opm add "..." --company`, `opm query "..." --company`, `opm review --company`.
+The bundled CLI (`ahok`; the old `opm` command still works) supports the same flag: `ahok add "..." --company`, `ahok query "..." --company`, `ahok review --company`.
 
 ## Quick Start
 

@@ -2,7 +2,7 @@
 
 > **real long-term memory for ai agents. not rag. not a vector db. self-hosted.**
 
-[![npm version](https://img.shields.io/npm/v/openmemory-js.svg)](https://www.npmjs.com/package/openmemory-js)
+[![npm version](https://img.shields.io/npm/v/ahok-memory.svg)](https://www.npmjs.com/package/ahok-memory)
 [![license](https://img.shields.io/github/license/CaviraOSS/OpenMemory)](https://github.com/CaviraOSS/OpenMemory/blob/main/LICENSE)
 [![discord](https://img.shields.io/discord/1300368230320697404?label=Discord)](https://discord.gg/P7HaRayqTh)
 
@@ -21,11 +21,11 @@ your model stays stateless. **your app stops being amnesiac.**
 ## quick start
 
 ```bash
-npm install openmemory-js
+npm install ahok-memory
 ```
 
 ```typescript
-import { Memory } from "openmemory-js"
+import { Memory } from "ahok-memory"
 
 const mem = new Memory()
 await mem.add("user likes spicy food", { user_id: "u1" })
@@ -66,14 +66,14 @@ on [ahok memory](https://memtool.ahok.io), each workspace is either **generic me
 - 🎯 recall leaves out deprecated memories, returns superseded ones only as pointers to their replacement, ranks verified ones first and flags low-confidence answers
 - ✅ a review queue (dashboard, `/brain/review`, mcp `openmemory_review`) lets your team verify, deprecate or supersede memories. deprecation replaces deletion.
 
-load it with `--company`, which uses a separate company workspace key (`opm` ships with the `ahok-skill` package: `npm i -g ahok-skill`, or run it once with `npx -p ahok-skill opm <command>`):
+load it with `--company`, which uses a separate company workspace key (`ahok` ships with the `ahok-skill` package: `npm i -g ahok-skill`, or run it once with `npx -p ahok-skill ahok <command>`; the old `opm` command still works):
 
 ```bash
 export OPENMEMORY_URL=https://memtool.ahok.io
 export OM_API_KEY_COMPANY=opm_sk_...   # company brain workspace key
-opm add "we decided to bill annually only" --company
-opm query "what did we decide about billing?" --company
-opm review --company
+ahok add "we decided to bill annually only" --company
+ahok query "what did we decide about billing?" --company
+ahok review --company
 ```
 
 in the skill: `/ahok-memory --company what did we decide about pricing?`
@@ -147,7 +147,7 @@ OM_VALKEY_URL=redis://localhost:6379
 ### programmatic usage
 
 ```typescript
-import { Memory } from 'openmemory-js';
+import { Memory } from 'ahok-memory';
 
 const mem = new Memory('user-123');  // optional user_id
 
@@ -187,10 +187,10 @@ await mem.wipe();
 
 ## mcp server
 
-openmemory-js includes an mcp server for integration with claude desktop, cursor, windsurf, and other mcp clients:
+ahok-memory (formerly openmemory-js) includes an mcp server for integration with claude desktop, cursor, windsurf, and other mcp clients:
 
 ```bash
-npx openmemory-js serve --port 3000
+npx -p ahok-memory ahok mcp   # stdio; the old `opm` command still works
 ```
 
 ### claude desktop / cursor / windsurf
@@ -200,7 +200,7 @@ npx openmemory-js serve --port 3000
   "mcpServers": {
     "openmemory": {
       "command": "npx",
-      "args": ["openmemory-js", "serve"]
+      "args": ["-y", "-p", "ahok-memory", "ahok", "mcp"]
     }
   }
 }
@@ -294,7 +294,7 @@ apache 2.0
 ## links
 
 - [main repository](https://github.com/CaviraOSS/OpenMemory)
-- [python sdk](https://pypi.org/project/openmemory-py/)
+- [python sdk](https://pypi.org/project/ahok-memory/)
 - [vs code extension](https://marketplace.visualstudio.com/items?itemName=Nullure.openmemory-vscode)
 - [documentation](https://openmemory.cavira.app/docs/sdks/javascript)
 - [discord](https://discord.gg/P7HaRayqTh)

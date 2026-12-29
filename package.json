@@ -2,7 +2,7 @@
     "name": "ahok-skill",
     "version": "1.3.5",
     "description": "Long-term memory for AI agents, with an optional Company Brain: a team-shared, reviewed knowledge base loaded with --company.",
-    "author": "nullure",
+    "author": "thierryteisseire <thierry@epsimoai.com>",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/epsimoai/ahok-skill.git"
@@ -12,8 +12,8 @@
         "url": "https://github.com/epsimoai/ahok-skill/issues"
     },
     "bin": {
-        "opm": "./bin/opm.js",
-        "openmemory-js": "./bin/opm.js"
+        "ahok": "./bin/opm.js",
+        "opm": "./bin/opm.js"
     },
     "main": "dist/index.js",
     "types": "dist/index.d.ts",

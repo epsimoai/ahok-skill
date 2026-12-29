@@ -40,9 +40,9 @@ To set it up:
   3. export OM_API_KEY_COMPANY=opm_sk_...   (OPENMEMORY_API_KEY_COMPANY also works)`;
 
 const helptext = `
-openmemory cli (opm)
+ahok memory cli (ahok; the old opm command still works)
 
-usage: opm <command> [options]
+usage: ahok <command> [options]
 
 commands:
   add <text>            add memory
@@ -78,16 +78,16 @@ env vars:
   OM_API_KEY_COMPANY    Company Brain workspace key, used with --company
                         (alt: OPENMEMORY_API_KEY_COMPANY)
 examples:
-  opm add "user likes dark mode" --tags prefs
-  opm query "preferences"
-  opm list --limit 5
-  opm user u123
-  opm stats
-  opm add "we decided to drop the free plan" --company --category decisions
-  opm query "pricing decisions" --company
-  opm review --company
-  opm review verify <id> --company
-  opm add --tags notes -- "--company is a flag name"
+  ahok add "user likes dark mode" --tags prefs
+  ahok query "preferences"
+  ahok list --limit 5
+  ahok user u123
+  ahok stats
+  ahok add "we decided to drop the free plan" --company --category decisions
+  ahok query "pricing decisions" --company
+  ahok review --company
+  ahok review verify <id> --company
+  ahok add --tags notes -- "--company is a flag name"
 `;
 
 const hdrs = {
@@ -183,7 +183,7 @@ const review = async (args, opts) => {
     throw new Error('review action must be list, verify, deprecate or supersede');
   }
   const id = args[1];
-  if (!id) throw new Error(`id required: opm review ${action} <id> --company`);
+  if (!id) throw new Error(`id required: ahok review ${action} <id> --company`);
   const body = { action };
   if (action === 'supersede') {
     if (!opts.by) throw new Error('supersede needs --by <replacing memory id>');
@@ -296,7 +296,7 @@ for (let i = 1; i < args.length; i++) {
     opts[name] = name === 'lim' ? parseInt(v) : v;
   } else if (args[i].startsWith('--')) {
     console.error(
-      `[error] unknown option: ${args[i]} (see opm --help; put text that starts with -- after a -- terminator)`,
+      `[error] unknown option: ${args[i]} (see ahok --help; put text that starts with -- after a -- terminator)`,
     );
     process.exit(1);
   } else pos.push(args[i]);
@@ -316,18 +316,18 @@ if (cmd === 'review' && !company) {
   try {
     switch (cmd) {
       case 'add':
-        if (!pos.length) throw new Error('content required: opm add "text"');
+        if (!pos.length) throw new Error('content required: ahok add "text"');
         await addmem(pos.join(' '), opts);
         break;
       case 'query':
-        if (!pos.length) throw new Error('query text required: opm query "text"');
+        if (!pos.length) throw new Error('query text required: ahok query "text"');
         await querymem(pos.join(' '), opts);
         break;
       case 'list':
         await listmem(opts);
         break;
       case 'delete':
-        if (!pos[0]) throw new Error('id required: opm delete <id>');
+        if (!pos[0]) throw new Error('id required: ahok delete <id>');
         await delmem(pos[0]);
         break;
       case 'stats':
@@ -337,7 +337,7 @@ if (cmd === 'review' && !company) {
         await listusers();
         break;
       case 'user':
-        if (!pos[0]) throw new Error('user id required: opm user <id>');
+        if (!pos[0]) throw new Error('user id required: ahok user <id>');
         await getuser(pos[0]);
         break;
       case 'review':

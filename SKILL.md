@@ -31,7 +31,7 @@ If `--company` is requested and `OM_API_KEY_COMPANY` is not set, stop and tell t
 2. Copy its secret key (`opm_sk_...`).
 3. Set `OM_API_KEY_COMPANY=opm_sk_...` in the environment, or add a second MCP server entry with that key (see below).
 
-The bundled CLI supports the same flag: `opm add "..." --company`, `opm query "..." --company`, `opm review --company`.
+The bundled CLI (`ahok`; the old `opm` command still works) supports the same flag: `ahok add "..." --company`, `ahok query "..." --company`, `ahok review --company`.
 
 ## Best Practices
 
@@ -50,7 +50,7 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "ahok-memory": {
       "command": "npx",
-      "args": ["-y", "ahok-skill", "mcp"],
+      "args": ["-y", "-p", "ahok-skill", "ahok", "mcp"],
       "env": {
         "OM_API_KEY": "your-api-key-here"
       }

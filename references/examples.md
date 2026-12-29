@@ -73,7 +73,7 @@ Add to your `claude_desktop_config.json`:
   "mcpServers": {
     "ahok-memory": {
       "command": "npx",
-      "args": ["-y", "ahok-skill", "mcp"],
+      "args": ["-y", "-p", "ahok-skill", "ahok", "mcp"],
       "env": {
         "OM_API_KEY": "your-api-key-here"
       }
@@ -133,11 +133,11 @@ requests.post(f"{BASE_URL}/brain/review/OLD_ID", headers=H,
 
 **CLI:**
 ```bash
-opm add "Acme Inc has 200 employees" --company --category companies --source crm
-opm query "Acme headcount" --company
-opm review --company
-opm review verify <id> --company
-opm review supersede <old_id> --by <new_id> --company
+ahok add "Acme Inc has 200 employees" --company --category companies --source crm
+ahok query "Acme headcount" --company
+ahok review --company
+ahok review verify <id> --company
+ahok review supersede <old_id> --by <new_id> --company
 ```
 
 **MCP config with both memories:**
