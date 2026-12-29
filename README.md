@@ -57,6 +57,29 @@ available sources: `github`, `notion`, `google_drive`, `google_sheets`, `google_
 
 ---
 
+## 🏢 company brain (ahok memory cloud)
+
+on [ahok memory](https://memtool.ahok.io), each workspace is either **generic memory** (the default) or a **company brain**: one shared, reviewed knowledge base for your team.
+
+- 🗂️ captures are auto-routed into categories: people, companies, meetings, sops, decisions, customer language, recurring questions, sales objections
+- 🏷️ every memory records author, source, captured date, trust (unreviewed / verified / deprecated / superseded) and sensitivity (internal / leadership / confidential)
+- 🎯 recall skips deprecated and superseded memories, ranks verified ones first and flags low-confidence answers
+- ✅ a review queue (dashboard, `/brain/review`, mcp `openmemory_review`) lets your team verify, deprecate or supersede memories. deprecation replaces deletion.
+
+load it with `--company`, which uses a separate company workspace key:
+
+```bash
+export OPENMEMORY_URL=https://memtool.ahok.io
+export OM_API_KEY_COMPANY=opm_sk_...   # company brain workspace key
+opm add "we decided to bill annually only" --company
+opm query "what did we decide about billing?" --company
+opm review --company
+```
+
+in the skill: `/ahok-memory --company what did we decide about pricing?`
+
+---
+
 ## features
 
 ✅ **local-first** - runs entirely on your machine, zero external dependencies  

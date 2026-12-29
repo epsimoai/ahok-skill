@@ -1,11 +1,15 @@
 ---
 name: ahok-memory
-description: "Universal long-term memory system for AI agents. Use when: remembering user preferences, storing persistent context, recalling past conversations, personalizing responses, or creating new agent memories that persist across sessions. With the --company flag (e.g. \"/ahok-memory --company <request>\") or phrases like \"use company memory\" or \"company brain\", it uses the shared, reviewed Company Brain workspace (key OM_API_KEY_COMPANY) instead of personal memory."
+description: "Universal long-term memory for AI agents, plus an optional Company Brain: a team-shared, reviewed knowledge base. Use when: remembering user preferences, storing persistent context, recalling past conversations, personalizing responses, or creating new agent memories that persist across sessions. With the --company flag (e.g. \"/ahok-memory --company <request>\") or phrases like \"use company memory\" or \"company brain\", it uses the shared Company Brain workspace (key OM_API_KEY_COMPANY) instead of personal memory: captures are auto-sorted into people, companies, meetings, SOPs, decisions, customer language, recurring questions and sales objections, recall ranks verified knowledge first, and a review queue verifies, deprecates or supersedes memories."
 ---
 
 # Ahok Memory Cloud
 
 Universal long-term memory for AI agents. Store and retrieve memories across conversations.
+
+Each workspace runs in one of two modes:
+- **Generic memory** (default): personal or agent memory that persists across sessions.
+- **Company Brain**: one shared knowledge base for your team. Captures are sorted into categories (people, companies, meetings, SOPs, decisions, customer language, recurring questions, sales objections) and carry author, source, captured date, trust and sensitivity. Recall hides deprecated and superseded memories, ranks verified ones first and warns when an answer rests on unreviewed sources. A review queue lets your team verify, deprecate or supersede memories instead of deleting them. Load it with `--company`.
 
 ## Quick Start
 

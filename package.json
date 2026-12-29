@@ -1,6 +1,7 @@
 {
     "name": "ahok-skill",
     "version": "1.3.5",
+    "description": "Long-term memory for AI agents, with an optional Company Brain: a team-shared, reviewed knowledge base loaded with --company.",
     "author": "nullure",
     "bin": {
         "opm": "./bin/opm.js",

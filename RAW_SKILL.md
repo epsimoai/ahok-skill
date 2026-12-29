@@ -1,6 +1,6 @@
 ---
 name: ahok-memory
-description: "Long-term memory storage and retrieval for AI agents. Use when: remembering user preferences, storing context, recalling past conversations, personalizing responses, building agent memory."
+description: "Long-term memory storage and retrieval for AI agents, plus an optional Company Brain: a team-shared, reviewed knowledge base. Use when: remembering user preferences, storing context, recalling past conversations, personalizing responses, building agent memory, or (with --company) capturing and recalling shared company knowledge such as people, companies, meetings, SOPs, decisions, customer language, recurring questions and sales objections."
 source: ahok-memory-cloud
 api_base: https://memtool.ahok.io
 ---
@@ -8,6 +8,10 @@ api_base: https://memtool.ahok.io
 # Ahok Memory Cloud
 
 Universal long-term memory for AI agents. Store and retrieve memories across conversations.
+
+Each workspace runs in one of two modes:
+- **Generic memory** (default): personal or agent memory that persists across sessions.
+- **Company Brain**: one shared knowledge base for your team. Captures are sorted into categories (people, companies, meetings, SOPs, decisions, customer language, recurring questions, sales objections) and carry author, source, captured date, trust and sensitivity. Recall hides deprecated and superseded memories, ranks verified ones first and warns when an answer rests on unreviewed sources. A review queue lets your team verify, deprecate or supersede memories instead of deleting them.
 
 ## Claude Desktop Integration (MCP)
 
@@ -51,6 +55,18 @@ Once connected, Claude will have access to:
 - **openmemory_list** - List recent memories
 - **openmemory_get** - Fetch a specific memory
 - **openmemory_reinforce** - Boost memory importance
+- **openmemory_workspace_mode** - Show or switch the workspace mode (`generic` | `company_brain`)
+- **openmemory_review** - Company Brain review queue: list, verify, deprecate or supersede memories
+
+## Company Brain
+Use the `--company` flag (e.g. `/ahok-memory --company what did we decide about pricing?`) or say "use company memory" to work in your team's Company Brain instead of personal memory. It authenticates with a separate Company Brain workspace key, `OM_API_KEY_COMPANY`.
+
+1. Create a Company Brain workspace: dashboard **Workspaces** > memory mode **Company Brain**, or `POST /keys {"label": "Company", "memory_mode": "company_brain"}`.
+2. Set its secret key: `export OM_API_KEY_COMPANY=opm_sk_...`.
+3. Capture and recall as usual. The server routes each memory to a category and records who added it, where it came from and when.
+4. Review in the dashboard **Review queue**, with `GET /brain/review` / `POST /brain/review/{id}`, or with `openmemory_review`. Company Brain memories are deprecated or superseded, not deleted.
+
+The bundled CLI supports the same flag: `opm add "..." --company`, `opm query "..." --company`, `opm review --company`.
 
 ## Quick Start
 
